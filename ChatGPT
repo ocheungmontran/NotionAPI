@@ -1,0 +1,170 @@
+openapi: 3.1.1
+info:
+  title: Montran Content Prompts (Reliable pagination)
+  version: 1.3.0
+  description: Fetch full Notion prompt blocks with enforced page_size=100 and explicit pagination examples.
+servers:
+  - url: https://api.notion.com
+paths:
+  /v1/blocks/23fea9fdfc25807b85c5e35f5ac0c48b/children:
+    get:
+      operationId: getIndustryOverviewAll
+      summary: Industry Overview — get blocks (use start_cursor to page until has_more=false)
+      parameters:
+        - in: header
+          name: Notion-Version
+          required: true
+          schema:
+            type: string
+            example: 2025-09-03
+        - in: query
+          name: page_size
+          required: true
+          schema:
+            type: integer
+            enum:
+              - 100
+          description: Fixed to 100 to minimize calls.
+        - in: query
+          name: start_cursor
+          schema:
+            type: string
+          description: If response has has_more=true, call again with next_cursor here.
+      responses:
+        "200":
+          description: Block page (may be partial; check has_more)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockChildrenResponse"
+              examples:
+                first_page:
+                  summary: First page (no start_cursor)
+                  value:
+                    results:
+                      - type: heading_1
+                      - type: paragraph
+                    has_more: true
+                    next_cursor: abc123
+                next_page:
+                  summary: Follow-up call with start_cursor
+                  value:
+                    results:
+                      - type: bulleted_list_item
+                    has_more: false
+                    next_cursor: null
+  /v1/blocks/23fea9fdfc258073a923cf70547a5ffb/children:
+    get:
+      operationId: getThoughtLeadershipAll
+      summary: Thought Leadership — get blocks (page until has_more=false)
+      parameters:
+        - in: header
+          name: Notion-Version
+          required: true
+          schema:
+            type: string
+            example: 2025-09-03
+        - in: query
+          name: page_size
+          required: true
+          schema:
+            type: integer
+            enum:
+              - 100
+        - in: query
+          name: start_cursor
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Block page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockChildrenResponse"
+  /v1/blocks/23fea9fdfc2580439e9bfd3b79858b4f/children:
+    get:
+      operationId: getProductSeriesAll
+      summary: Product Series — get blocks (page until has_more=false)
+      parameters:
+        - in: header
+          name: Notion-Version
+          required: true
+          schema:
+            type: string
+            example: 2025-09-03
+        - in: query
+          name: page_size
+          required: true
+          schema:
+            type: integer
+            enum:
+              - 100
+        - in: query
+          name: start_cursor
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Block page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockChildrenResponse"
+  /v1/blocks/294ea9fdfc25806e9793ef3758ab0d06/children:
+    get:
+      operationId: getPressReleaseAll
+      summary: Press Release — get blocks (page until has_more=false)
+      parameters:
+        - in: header
+          name: Notion-Version
+          required: true
+          schema:
+            type: string
+            example: 2025-09-03
+        - in: query
+          name: page_size
+          required: true
+          schema:
+            type: integer
+            enum:
+              - 100
+          description: Fixed to 100 to minimize calls.
+        - in: query
+          name: start_cursor
+          schema:
+            type: string
+          description: If response has has_more=true, call again with next_cursor here.
+      responses:
+        "200":
+          description: Block page
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BlockChildrenResponse"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Notion Integration Token
+  schemas:
+    BlockChildrenResponse:
+      type: object
+      additionalProperties: false
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+        has_more:
+          type: boolean
+        next_cursor:
+          type: string
+          nullable: true
+      required:
+        - results
+        - has_more
+        - next_cursor
+security:
+  - bearerAuth: []
